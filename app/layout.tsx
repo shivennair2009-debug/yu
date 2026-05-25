@@ -6,6 +6,8 @@ import { IntroLoader } from "@/components/intro-loader";
 import { PageTransition } from "./page-transition";
 import { Footer } from "@/components/footer";
 import { BackgroundElements } from "@/components/background-elements";
+import { AuraProvider } from "@/context/aura-context";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const displayFont = Cormorant_Garamond({
@@ -42,16 +44,19 @@ export default function RootLayout({
       className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <div className="app-background" aria-hidden="true">
-          <div className="app-background__liquid" />
-          <div className="app-background__glass" />
-        </div>
-        <BackgroundElements />
-        <IntroLoader />
-        <CursorGlow />
-        <FloatingNavbar />
-        <PageTransition>{children}</PageTransition>
-        <Footer />
+        <AuraProvider>
+          <div className="app-background" aria-hidden="true">
+            <div className="app-background__liquid" />
+            <div className="app-background__glass" />
+          </div>
+          <BackgroundElements />
+          <IntroLoader />
+          <CursorGlow />
+          <FloatingNavbar />
+          <PageTransition>{children}</PageTransition>
+          <Footer />
+          <Toaster theme="dark" />
+        </AuraProvider>
       </body>
     </html>
   );

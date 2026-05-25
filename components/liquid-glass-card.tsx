@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useMotionValue, useMotionTemplate } from "framer-motion";
 import type { HTMLMotionProps, Transition } from "framer-motion";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { useState } from "react";
@@ -62,15 +62,14 @@ export function LiquidGlassCard({
   ...props
 }: LiquidGlassCardProps) {
   const motionProps = useGlassMotion();
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
   const [isHovered, setIsHovered] = useState(false);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    setMousePosition({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
     if (onMouseMove) onMouseMove(e);
   };
 
@@ -99,24 +98,25 @@ export function LiquidGlassCard({
       )}
     >
       {/* Background Spotlight glows */}
-      <div
+      {/* Background Spotlight glows */}
+      <motion.div
         className="pointer-events-none absolute inset-0 z-0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-300"
         style={{
-          background: `radial-gradient(250px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(214, 195, 161, 0.08), transparent 80%)`,
+          background: useMotionTemplate`radial-gradient(250px circle at ${mouseX}px ${mouseY}px, rgba(214, 195, 161, 0.08), transparent 80%)`,
         }}
       />
-      <div
+      <motion.div
         className="pointer-events-none absolute inset-0 z-0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-500"
         style={{
-          background: `radial-gradient(120px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(255, 255, 255, 0.04), transparent 80%)`,
+          background: useMotionTemplate`radial-gradient(120px circle at ${mouseX}px ${mouseY}px, rgba(255, 255, 255, 0.04), transparent 80%)`,
         }}
       />
       {/* Edge border glow */}
-      <div
+      <motion.div
         className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 group-hover/card:opacity-100 transition-opacity duration-300"
         style={{
           padding: "1px",
-          background: `radial-gradient(180px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(214, 195, 161, 0.35), transparent 70%)`,
+          background: useMotionTemplate`radial-gradient(180px circle at ${mouseX}px ${mouseY}px, rgba(214, 195, 161, 0.35), transparent 70%)`,
           WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
           WebkitMaskComposite: "xor",
           maskComposite: "exclude",
