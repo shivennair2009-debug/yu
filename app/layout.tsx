@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, IBM_Plex_Mono, Manrope } from "next/font/google";
+import { Outfit, IBM_Plex_Mono, Manrope } from "next/font/google";
 import { CursorGlow } from "@/components/cursor-glow";
 import { FloatingNavbar } from "@/components/floating-navbar";
 import { IntroLoader } from "@/components/intro-loader";
@@ -10,7 +10,7 @@ import { AuraProvider } from "@/context/aura-context";
 import { Toaster } from "sonner";
 import "./globals.css";
 
-const displayFont = Cormorant_Garamond({
+const displayFont = Outfit({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
@@ -43,7 +43,7 @@ export default function RootLayout({
       lang="en"
       className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-screen flex flex-col bg-[#080808]">
         <AuraProvider>
           <div className="app-background" aria-hidden="true">
             <div className="app-background__liquid" />
@@ -54,7 +54,6 @@ export default function RootLayout({
           <CursorGlow />
           <FloatingNavbar />
           <PageTransition>{children}</PageTransition>
-          <Footer />
           <Toaster theme="dark" />
         </AuraProvider>
       </body>

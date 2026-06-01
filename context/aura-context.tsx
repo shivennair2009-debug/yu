@@ -40,7 +40,10 @@ const DEFAULT_FORM: OnboardingData = {
   name: "",
   quote: "",
   interests: [],
-  intent: "",
+  timePreference: "",
+  socialEnergy: "",
+  emotionalStyle: "",
+  aestheticPreference: "",
   spotifyArtists: "",
   personality: [],
   imageAssets: [],
@@ -156,7 +159,7 @@ export function AuraProvider({ children }: { children: React.ReactNode }) {
     switch (step) {
       case 1: return formData.name.trim().length > 0;
       case 2: return formData.quote.trim().length > 0 && formData.interests.length > 0;
-      case 3: return formData.intent.trim().length > 0;
+      case 3: return true; // Step 3 (optional soul preferences) is always valid
       case 4: return formData.spotifyArtists.trim().length > 0;
       case 5: return formData.personality.length >= 2;
       case 6: return true; // image upload is optional
@@ -248,19 +251,27 @@ export function useAura() {
 // ─────────────────────────────────────────────
 
 function generateFallback(data: OnboardingData): AuraAnalysisResult {
-  const seed = data.name + data.quote + data.interests.join("");
+  const seed = data.name + data.quote + data.interests.join("") + data.timePreference + data.socialEnergy;
   const hash = (s: string, min: number, max: number) => {
     let h = 0;
     for (let i = 0; i < s.length; i++) h = s.charCodeAt(i) + ((h << 5) - h);
     return min + Math.abs(h % (max - min));
   };
 
+  const primaryInterest = data.interests[0] || "self-expression";
+  const secondaryTrait = data.personality[1] || "introspective";
+  const customAesthetic = data.aestheticPreference || "Neo-Tokyo Minimalist";
+
   return {
     name: data.name || "Creator",
     avatarUrl: data.imageAssets[0] || "",
     auraScore: hash(seed, 82, 98),
-    auraTitle: "The Midnight Architect",
-    auraSummary: `Your aura pulses with the rhythm of quiet ambition. Drawn to ${data.interests[0] || "creation"} and anchored by "${data.quote || "Stay curious"}", you carry a presence that is both magnetic and understated. The world doesn't always hear you — but it always feels you.`,
+    auraTitle: data.personality.includes("Calm") || data.personality.includes("Ethereal")
+      ? "The Ambient Dreamer"
+      : data.personality.includes("Bold") || data.personality.includes("Fierce")
+        ? "The Neon Insurgent"
+        : "The Midnight Architect",
+    auraSummary: `Your identity is a study in contrasts — radiating ${data.personality[0]?.toLowerCase() || "original"} aesthetics on the surface, with a ${secondaryTrait.toLowerCase()} core. Driven by the belief that "${data.quote || "Create without limits"}", you channel your energy into ${customAesthetic} spaces. There's a magnetic, ${data.socialEnergy || "quiet"} gravity to the way you express yourself.`,
     metrics: [
       { label: "Emotional Energy", value: hash(seed + "e", 65, 98), color: "#06b6d4" },
       { label: "Ambition", value: hash(seed + "a", 70, 99), color: "#8b5cf6" },
@@ -270,14 +281,33 @@ function generateFallback(data: OnboardingData): AuraAnalysisResult {
       { label: "Social Presence", value: hash(seed + "s", 50, 90), color: "#f59e0b" },
       { label: "Nostalgia", value: hash(seed + "n", 55, 92), color: "#f472b6" },
     ],
-    aestheticTags: [...data.personality.slice(0, 3), "Main Character Energy", "Late Night Code"],
-    vibePalette: ["#0a0a0a", "#1e1b4b", "#06b6d4", "#8b5cf6", "#ec4899"],
-    soundtrackTitle: "Late Night Synthwave meets Ethereal Ambient",
-    soundtrackTags: ["Atmospheric", "Deep Focus", "Cinematic"],
-    soundtrackMood: "A blend of midnight synthwave and dreamlike ambient textures",
-    movieCharacterType: "The Enigmatic Protagonist",
-    hiddenTraits: ["Observant", "Unpredictable", "Introspective"],
-    socialVibe: "Magnetic but aloof",
+    aestheticTags: [
+      ...data.personality.slice(0, 2),
+      customAesthetic,
+      data.timePreference === "late-night" ? "Midnight Native" : "Daylight Visionary",
+      "Main Character Energy"
+    ].slice(0, 5),
+    vibePalette: data.timePreference === "late-night"
+      ? ["#030712", "#111827", "#1e1b4b", "#6366f1", "#a5b4fc"]
+      : ["#022c22", "#064e3b", "#0f766e", "#14b8a6", "#99f6e4"],
+    soundtrackTitle: data.timePreference === "late-night"
+      ? "Late Night Synthwave & Ethereal Ambient"
+      : "Sun-drenched Lo-Fi & Warm Acoustic Solitude",
+    soundtrackTags: [
+      data.socialEnergy === "introvert" ? "Deep Focus" : "High Vibrations",
+      data.timePreference === "late-night" ? "Midnight Glow" : "Golden Hour",
+      "Cinematic"
+    ],
+    soundtrackMood: `A sonic reflection of your ${data.timePreference || "late-night"} state: textured layers flowing with ${data.socialEnergy || "introspective"} warmth.`,
+    movieCharacterType: data.socialEnergy === "introvert"
+      ? "The quiet observer in a crowded neon-lit room"
+      : "The magnetic protagonist leading the rebellion",
+    hiddenTraits: [
+      data.timePreference === "late-night" ? "Gets creative hits at 3 AM" : "Enjoys quiet mornings",
+      data.socialEnergy === "introvert" ? "Secretly overanalyzes every text" : "Energized by aesthetic spaces",
+      "Curates a hidden playlist for emotional resets"
+    ],
+    socialVibe: `A ${data.socialEnergy || "subtle"} presence that shifts the atmosphere without needing to speak.`,
     mainCharacterEnergy: hash(seed + "mce", 85, 99),
   };
 }

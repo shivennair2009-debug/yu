@@ -25,7 +25,7 @@ export default function SharePage({ params }: { params: Promise<{ id: string }> 
     return (
       <div className="min-h-screen flex items-center justify-center bg-black">
         <p className="text-white/50 font-mono text-sm tracking-widest animate-pulse">
-          Decrypting Aura Identity...
+          Decrypting Yu Identity...
         </p>
       </div>
     );
@@ -85,7 +85,7 @@ export default function SharePage({ params }: { params: Promise<{ id: string }> 
         <div className="flex justify-between items-start z-10">
           <div className="space-y-1">
             <h4 className="text-xs font-mono tracking-widest uppercase text-white/70">
-              Aura Identity
+              Yu Identity
             </h4>
             <div className="text-sm font-sans text-white/90 font-medium">
               {result.name}
@@ -134,7 +134,7 @@ export default function SharePage({ params }: { params: Promise<{ id: string }> 
             </div>
             <div className="text-xs font-sans font-medium text-white/70 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-              AURA
+              YU
             </div>
           </div>
         </div>

@@ -7,7 +7,10 @@ export interface OnboardingData {
   name: string;
   quote: string;
   interests: string[];
-  intent: string;
+  timePreference: "late-night" | "morning" | "";
+  socialEnergy: "introvert" | "extrovert" | "";
+  emotionalStyle: string;
+  aestheticPreference: string;
   spotifyArtists: string;
   personality: string[];
   imageAssets: string[]; // base64 data-urls
@@ -88,3 +91,49 @@ export const INTEREST_PRESETS = [
   "Dance",
   "Poetry",
 ] as const;
+
+export interface UserProfile {
+  username: string;
+  displayName: string;
+  avatarUrl: string;
+  bio: string;
+  auraTitle: string;
+  auraScore: number;
+  aestheticTags: string[];
+  vibePalette: string[];
+  soundtrackTitle: string;
+  soundtrackMood: string;
+  mainCharacterEnergy: number;
+  movieCharacterType: string;
+  socialVibe: string;
+  metrics: AuraMetric[];
+  followersCount: number;
+  followingCount: number;
+  isFollowing?: boolean;
+  playingGame?: string;
+  anonymousMessages?: { id: string; content: string; date: string }[];
+}
+
+export interface FeedPost {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string;
+  content: string;
+  postType: "vibe_update" | "aura_share" | "moodboard_share";
+  palette?: string[];
+  imageUrl?: string;
+  tags?: string[];
+  timestamp: string;
+  reactions: {
+    glow: number;
+    heart: number;
+    echo: number;
+  };
+  hasReacted?: {
+    glow?: boolean;
+    heart?: boolean;
+    echo?: boolean;
+  };
+}
+

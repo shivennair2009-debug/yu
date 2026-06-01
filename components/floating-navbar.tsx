@@ -2,23 +2,31 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { useAura } from "@/context/aura-context";
 
 const navItems = [
-  { href: "#aura", label: "Aura" },
-  { href: "#interface", label: "Interface" },
-  { href: "#process", label: "Process" },
-  { href: "#features", label: "Features" },
+  { href: "/", label: "Feed" },
+  { href: "/discovery", label: "Discovery" },
+  { href: "/messages", label: "Messages" },
 ];
 
 export function FloatingNavbar() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const { scrollYProgress } = useScroll();
+  const { hasResult, shareId } = useAura();
+  
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 30,
     restDelta: 0.001
   });
+
+  if (pathname === '/welcome' || pathname === '/onboarding') {
+    return null;
+  }
 
   return (
     <>
@@ -28,7 +36,7 @@ export function FloatingNavbar() {
           aria-label="Primary navigation"
         >
           <Link
-            href="/"
+            href={hasResult ? "/" : "/welcome"}
             className="relative z-10 inline-flex h-9 min-w-11 items-center justify-center rounded-full text-base font-extrabold text-foreground"
             onClick={() => setIsOpen(false)}
           >
@@ -45,15 +53,32 @@ export function FloatingNavbar() {
                 {item.label}
               </a>
             ))}
+            {hasResult && (
+              <a
+                className="inline-flex min-h-9 items-center justify-center rounded-full px-4 text-xs font-bold text-foreground-muted transition-colors hover:bg-white/[0.055] hover:text-foreground"
+                href={`/profile/${shareId || 'me'}`}
+              >
+                Profile
+              </a>
+            )}
           </div>
 
           <div className="relative z-10 flex justify-end gap-2 sm:justify-start">
-            <a
-              href="#interface"
-              className="hidden sm:inline-flex relative z-10 min-h-9 items-center justify-center rounded-full bg-foreground px-4 text-xs font-bold text-background transition-transform transition-colors hover:-translate-y-px hover:bg-accent"
-            >
-              Enter
-            </a>
+            {hasResult ? (
+              <Link
+                href={`/profile/${shareId || 'me'}`}
+                className="hidden sm:inline-flex relative z-10 min-h-9 items-center justify-center rounded-full bg-white/10 px-4 text-xs font-bold text-white transition-colors hover:bg-white/20 border border-white/10"
+              >
+                Dashboard
+              </Link>
+            ) : (
+              <Link
+                href="/onboarding"
+                className="hidden sm:inline-flex relative z-10 min-h-9 items-center justify-center rounded-full bg-foreground px-4 text-xs font-bold text-background transition-transform transition-colors hover:-translate-y-px hover:bg-accent"
+              >
+                Enter
+              </Link>
+            )}
             
             <button
               className="sm:hidden relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-foreground transition-colors hover:bg-white/20"
@@ -86,23 +111,42 @@ export function FloatingNavbar() {
           >
             <nav className="flex flex-col gap-1">
               {navItems.map((item) => (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
                   className="flex items-center rounded-xl px-4 py-3 text-sm font-semibold text-foreground-muted transition-colors hover:bg-white/5 hover:text-foreground"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
+              {hasResult && (
+                <Link
+                  href={`/profile/${shareId || 'me'}`}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center rounded-xl px-4 py-3 text-sm font-semibold text-foreground-muted transition-colors hover:bg-white/5 hover:text-foreground"
+                >
+                  Profile
+                </Link>
+              )}
               <div className="my-1 h-px bg-white/10" />
-              <a
-                href="#interface"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center rounded-xl bg-foreground px-4 py-3 text-sm font-bold text-background transition-colors hover:bg-accent"
-              >
-                Enter
-              </a>
+              {hasResult ? (
+                <Link
+                  href={`/profile/${shareId || 'me'}`}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center rounded-xl bg-white/10 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-white/20 border border-white/10"
+                >
+                  Dashboard
+                </Link>
+              ) : (
+                <Link
+                  href="/onboarding"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center rounded-xl bg-foreground px-4 py-3 text-sm font-bold text-background transition-colors hover:bg-accent"
+                >
+                  Enter
+                </Link>
+              )}
             </nav>
           </motion.div>
         )}

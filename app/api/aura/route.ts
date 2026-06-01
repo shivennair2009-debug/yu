@@ -58,22 +58,25 @@ async function generateWithOpenAI(
     throw new Error("OpenAI client is not initialized.");
   }
   
-  const prompt = `You are Aura, an AI identity analyst that creates cinematic, emotionally intelligent personality profiles for Gen Z users. You write like a poet who studied psychology and design.
+  const prompt = `You are Yu, an AI identity and vibe analyst that creates cinematic, emotionally intelligent personality profiles for Gen Z users. You write like a poet who studied psychology and design.
 
-Analyze this person and generate their Aura profile:
+Analyze this person's digital soul and generate their profile:
 
 Name: ${data.name}
 Favorite Quote: "${data.quote}"
 Interests: ${data.interests.join(", ")}
-Intent/Vision: ${data.intent}
+Chrono-type: ${data.timePreference || "Not specified"} (e.g. late-night vs morning person)
+Social Energy: ${data.socialEnergy || "Not specified"} (e.g. introvert vs extrovert)
+Emotional Style: ${data.emotionalStyle || "Not specified"}
+Aesthetic Preference: ${data.aestheticPreference || "Not specified"}
 Music Taste: ${data.spotifyArtists}
-Personality Traits: ${data.personality.join(", ")}
+Personality/Vibe Selections: ${data.personality.join(", ")}
 
 Generate a JSON response with this exact structure:
 {
-  "auraTitle": "A cinematic 2-4 word archetype title like 'The Midnight Architect' or 'The Velvet Storm'",
+  "auraTitle": "A cinematic 2-4 word archetype title like 'The Midnight Architect', 'The Digital Romantic' or 'The Velvet Observer'",
   "auraScore": <number 80-99>,
-  "auraSummary": "A 2-3 sentence poetic, emotionally rich personality summary. Make it feel like a film narration. Reference their specific interests and quote. Don't be generic.",
+  "auraSummary": "A 2-3 sentence poetic, emotionally rich personality summary. Make it feel like a film narration. Reference their specific aesthetic preferences, quote, and vibes. Don't be generic.",
   "metrics": [
     { "label": "Emotional Energy", "value": <60-99>, "color": "#06b6d4" },
     { "label": "Ambition", "value": <60-99>, "color": "#8b5cf6" },
@@ -83,14 +86,14 @@ Generate a JSON response with this exact structure:
     { "label": "Social Presence", "value": <50-99>, "color": "#f59e0b" },
     { "label": "Nostalgia", "value": <50-99>, "color": "#f472b6" }
   ],
-  "aestheticTags": ["5 aesthetic/vibe tags based on their personality, like 'Cyber-Noir', 'Main Character Energy', 'Ethereal Minimalist'"],
+  "aestheticTags": ["5 aesthetic/vibe tags based on their personality and preferences, like 'Cyber-Noir', 'Ethereal Grunge', 'Brutalist Minimal'"],
   "vibePalette": ["5 hex colors that represent their personality visually, from darkest to brightest"],
   "soundtrackTitle": "A poetic name for their personal soundtrack vibe",
   "soundtrackTags": ["3 music mood tags"],
   "soundtrackMood": "A one-sentence description of their sonic identity",
-  "movieCharacterType": "A cinematic movie character trope, e.g., 'The brooding hacker who saves the world' or 'The enigmatic art dealer'",
+  "movieCharacterType": "A cinematic movie character trope, e.g., 'The quiet observer in a crowded neon-lit room' or 'The magnetic rebel'",
   "hiddenTraits": ["3 secret personality traits that aren't immediately obvious, but deeply accurate"],
-  "socialVibe": "A vivid description of how their presence feels in a crowded room",
+  "socialVibe": "A vivid description of how their presence feels in a room",
   "mainCharacterEnergy": <number 0-100>
 }
 
@@ -144,10 +147,12 @@ function generateLocally(
   const interests = data.interests || [];
   const personality = data.personality || [];
   const quote = data.quote || "Create without limits";
-  const intent = data.intent || "building something meaningful";
+  const timePref = data.timePreference || "late-night";
+  const socialEng = data.socialEnergy || "introvert";
+  const customAesthetic = data.aestheticPreference || "Neo-Tokyo Minimalist";
 
   // Deterministic hash for stable scores
-  const seed = name + quote + interests.join("") + personality.join("");
+  const seed = name + quote + interests.join("") + personality.join("") + timePref + socialEng;
   const h = (suffix: string, min: number, max: number) => {
     let hash = 0;
     const s = seed + suffix;
@@ -157,17 +162,17 @@ function generateLocally(
 
   // Title selection based on personality mix
   const titleMap: Record<string, string> = {
-    "Minimalist": "The Silent Engineer",
-    "Bold": "The Kinetic Force",
+    "Minimalist": "The Silent Visionary",
+    "Bold": "The Neon Insurgent",
     "Ethereal": "The Lucid Dreamer",
     "Analytical": "The Midnight Architect",
     "Dreamy": "The Velvet Observer",
-    "Fierce": "The Neon Insurgent",
+    "Fierce": "The Cyber Renegade",
     "Calm": "The Ambient Sage",
     "Chaotic": "The Beautiful Disruption",
     "Nostalgic": "The Analog Soul",
     "Futuristic": "The Quantum Drifter",
-    "Romantic": "The Moonlit Poet",
+    "Romantic": "The Digital Romantic",
     "Reserved": "The Hidden Frequency",
     "Expressive": "The Chromatic Storm",
     "Mysterious": "The Phantom Signal",
@@ -189,10 +194,10 @@ function generateLocally(
 
   const vibePalette = paletteMap[personality[0]] || ["#0a0a0a", "#1e1b4b", "#06b6d4", "#8b5cf6", "#ec4899"];
 
-  const primaryInterest = interests[0] || "creative expression";
+  const primaryInterest = interests[0] || "self-expression";
   const secondaryTrait = personality[1] || "insightful";
 
-  const auraSummary = `Your aura is a study in contrasts — ${personality[0]?.toLowerCase() || "original"} on the surface, ${secondaryTrait.toLowerCase()} at the core. Anchored by the belief that "${quote}", you channel your energy into ${intent}. There's a gravitational quality to the way you move through ${primaryInterest} — not loud, but impossible to ignore.`;
+  const auraSummary = `Your identity is a study in contrasts — radiating ${personality[0]?.toLowerCase() || "original"} aesthetics on the surface, with a ${secondaryTrait.toLowerCase()} core. Driven by the belief that "${quote}", you channel your energy into ${customAesthetic} spaces. There's a magnetic, ${socialEng || "quiet"} gravity to the way you express yourself.`;
 
   return {
     name,
@@ -210,37 +215,30 @@ function generateLocally(
       { label: "Nostalgia", value: h("nos", 52, 94), color: "#f472b6" },
     ],
     aestheticTags: [
-      ...personality.slice(0, 3),
-      "Main Character Energy",
-      interests.includes("Code") || interests.includes("Tech") ? "Digital Native" : "Analog Soul",
+      ...personality.slice(0, 2),
+      customAesthetic,
+      timePref === "late-night" ? "Midnight Native" : "Daylight Visionary",
+      "Main Character Energy"
     ].slice(0, 5),
     vibePalette,
-    soundtrackTitle: personality.includes("Calm") || personality.includes("Ethereal")
-      ? "Rainfall on Glass & Distant Piano"
-      : personality.includes("Bold") || personality.includes("Fierce")
-        ? "Industrial Pulse & Hyperpop Voltage"
-        : "Late Night Synthwave meets Ethereal Ambient",
+    soundtrackTitle: timePref === "late-night"
+      ? "Late Night Synthwave & Ethereal Ambient"
+      : "Sun-drenched Lo-Fi & Warm Acoustic Solitude",
     soundtrackTags: [
-      personality.includes("Calm") ? "Ambient" : "Cinematic",
-      personality.includes("Bold") ? "High Energy" : "Deep Focus",
-      "Atmospheric",
+      socialEng === "introvert" ? "Deep Focus" : "High Vibrations",
+      timePref === "late-night" ? "Midnight Glow" : "Golden Hour",
+      "Cinematic",
     ],
-    soundtrackMood: personality.includes("Calm")
-      ? "Soft textures layered over silence, like watching rain through frosted glass"
-      : personality.includes("Bold")
-        ? "Relentless pulse, neon edges, the sound of forward motion"
-        : "A blend of midnight synthwave and dreamlike ambient textures that pull you inward",
-    movieCharacterType: personality.includes("Mysterious") 
-      ? "The enigmatic stranger sitting at the back of the neon-lit diner"
-      : personality.includes("Bold")
-        ? "The charismatic rebel who writes their own rules"
-        : "The thoughtful wanderer observing the chaos of the city",
+    soundtrackMood: `A sonic reflection of your ${timePref} state: textured layers flowing with ${socialEng} warmth.`,
+    movieCharacterType: socialEng === "introvert"
+      ? "The quiet observer in a crowded neon-lit room"
+      : "The magnetic protagonist leading the rebellion",
     hiddenTraits: [
-      "Overthinks midnight conversations",
-      "Noticeably affected by aesthetic lighting",
-      "Secretly curates playlists for people they've just met"
+      timePref === "late-night" ? "Gets creative hits at 3 AM" : "Enjoys quiet mornings",
+      socialEng === "introvert" ? "Secretly overanalyzes every text" : "Energized by aesthetic spaces",
+      "Curates a hidden playlist for emotional resets"
     ],
-    socialVibe: "A quiet intensity that shifts the gravity of the room when they enter.",
+    socialVibe: `A ${socialEng} presence that shifts the atmosphere without needing to speak.`,
     mainCharacterEnergy: h("mce", 75, 100),
   };
 }

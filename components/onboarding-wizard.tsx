@@ -13,6 +13,8 @@ export function OnboardingWizard() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [customInterest, setCustomInterest] = useState("");
+  const [spotifyConnected, setSpotifyConnected] = useState(false);
+  const [spotifyConnecting, setSpotifyConnecting] = useState(false);
   
   const { 
     formData, 
@@ -88,9 +90,9 @@ export function OnboardingWizard() {
             >
               <div>
                 <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground mb-4">
-                  <CinematicWordReveal text="Who is creating?" />
+                  <CinematicWordReveal text="Who are you?" />
                 </h1>
-                <p className="text-lg text-foreground-muted">Let's start with your identity.</p>
+                <p className="text-lg text-foreground-muted">Let's begin scanning your identity.</p>
               </div>
               <PremiumInput 
                 label="Your Name / Alias" 
@@ -197,17 +199,91 @@ export function OnboardingWizard() {
             >
               <div>
                 <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground mb-4">
-                  <CinematicWordReveal text="What are we building?" />
+                  <CinematicWordReveal text="Digital Soul." />
                 </h1>
-                <p className="text-lg text-foreground-muted">Define the intent of this workspace.</p>
+                <p className="text-lg text-foreground-muted">Tune your biological and social preferences (Optional).</p>
               </div>
-              <PremiumInput 
-                label="Project Intent" 
-                placeholder="e.g. A dark-mode portfolio for my photography..." 
-                value={formData.intent}
-                onChange={(e) => updateField("intent", e.target.value)}
-                autoFocus
-              />
+              
+              <div className="space-y-6">
+                {/* Chrono-Type Preference */}
+                <div className="space-y-3">
+                  <label className="text-xs font-mono text-foreground-muted uppercase tracking-widest block">Chrono-Type</label>
+                  <div className="grid grid-cols-2 gap-4">
+                    <button
+                      type="button"
+                      onClick={() => updateField("timePreference", formData.timePreference === "morning" ? "" : "morning")}
+                      className={`flex flex-col items-center justify-center p-6 rounded-2xl border text-center transition-all duration-300 backdrop-blur-md cursor-pointer ${
+                        formData.timePreference === "morning"
+                          ? "bg-amber-500/10 border-amber-400 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.15)]"
+                          : "bg-black/20 border-white/5 text-foreground-muted hover:border-white/25 hover:bg-white/5"
+                      }`}
+                    >
+                      <span className="text-2xl mb-2">☀️</span>
+                      <span className="text-sm font-bold">Morning Person</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateField("timePreference", formData.timePreference === "late-night" ? "" : "late-night")}
+                      className={`flex flex-col items-center justify-center p-6 rounded-2xl border text-center transition-all duration-300 backdrop-blur-md cursor-pointer ${
+                        formData.timePreference === "late-night"
+                          ? "bg-indigo-500/10 border-indigo-400 text-indigo-300 shadow-[0_0_20px_rgba(99,102,241,0.15)]"
+                          : "bg-black/20 border-white/5 text-foreground-muted hover:border-white/25 hover:bg-white/5"
+                      }`}
+                    >
+                      <span className="text-2xl mb-2">🌙</span>
+                      <span className="text-sm font-bold">Late Night</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Social Energy */}
+                <div className="space-y-3">
+                  <label className="text-xs font-mono text-foreground-muted uppercase tracking-widest block">Social Energy</label>
+                  <div className="grid grid-cols-2 gap-4">
+                    <button
+                      type="button"
+                      onClick={() => updateField("socialEnergy", formData.socialEnergy === "introvert" ? "" : "introvert")}
+                      className={`flex flex-col items-center justify-center p-6 rounded-2xl border text-center transition-all duration-300 backdrop-blur-md cursor-pointer ${
+                        formData.socialEnergy === "introvert"
+                          ? "bg-cyan-500/10 border-cyan-400 text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.15)]"
+                          : "bg-black/20 border-white/5 text-foreground-muted hover:border-white/25 hover:bg-white/5"
+                      }`}
+                    >
+                      <span className="text-2xl mb-2">🎧</span>
+                      <span className="text-sm font-bold">Introvert</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateField("socialEnergy", formData.socialEnergy === "extrovert" ? "" : "extrovert")}
+                      className={`flex flex-col items-center justify-center p-6 rounded-2xl border text-center transition-all duration-300 backdrop-blur-md cursor-pointer ${
+                        formData.socialEnergy === "extrovert"
+                          ? "bg-purple-500/10 border-purple-400 text-purple-300 shadow-[0_0_20px_rgba(139,92,246,0.15)]"
+                          : "bg-black/20 border-white/5 text-foreground-muted hover:border-white/25 hover:bg-white/5"
+                      }`}
+                    >
+                      <span className="text-2xl mb-2">🗣️</span>
+                      <span className="text-sm font-bold">Extrovert</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Emotional Style & Aesthetic Preference */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <PremiumInput 
+                    label="Emotional Style" 
+                    placeholder="e.g. Quietly passionate, Reserved..." 
+                    value={formData.emotionalStyle}
+                    onChange={(e) => updateField("emotionalStyle", e.target.value)}
+                  />
+                  <PremiumInput 
+                    label="Aesthetic Preference" 
+                    placeholder="e.g. Cyberpunk, Minimalist, Y2K..." 
+                    value={formData.aestheticPreference}
+                    onChange={(e) => updateField("aestheticPreference", e.target.value)}
+                  />
+                </div>
+              </div>
+
               <div className="flex gap-4">
                 <button 
                   onClick={prevStep}
@@ -237,18 +313,65 @@ export function OnboardingWizard() {
             >
               <div>
                 <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground mb-4">
-                  <CinematicWordReveal text="Set the mood." />
+                  <CinematicWordReveal text="Sync your frequency." />
                 </h1>
-                <p className="text-lg text-foreground-muted">Name a Spotify artist or genre that fuels your workflow.</p>
+                <p className="text-lg text-foreground-muted">Connect Spotify to broadcast your sonic identity to the network.</p>
               </div>
-              <PremiumInput 
-                label="Soundtrack" 
-                placeholder="e.g. The Weeknd, Synthwave, Hans Zimmer..." 
-                value={formData.spotifyArtists}
-                onChange={(e) => updateField("spotifyArtists", e.target.value)}
-                autoFocus
-              />
-              <div className="flex gap-4">
+
+              {!spotifyConnected ? (
+                <div className="p-8 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md flex flex-col items-center justify-center space-y-6 text-center">
+                  <div className="w-16 h-16 rounded-full bg-[#1DB954]/20 flex items-center justify-center">
+                    <svg viewBox="0 0 24 24" className="w-8 h-8 fill-[#1DB954]" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.02.6-1.14 4.32-1.38 9.72-.6 13.44 1.62.42.24.54.84.301 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.6.18-1.2.72-1.38 4.26-1.26 11.28-1.02 15.721 1.62.539.3.719 1.02.419 1.56-.299.42-1.02.599-1.559.3z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-xl mb-2">Spotify Integration</h3>
+                    <p className="text-white/50 text-sm">Display your favorite tracks and current vibe.</p>
+                  </div>
+                  <button 
+                    onClick={() => {
+                      setSpotifyConnecting(true);
+                      setTimeout(() => {
+                        setSpotifyConnecting(false);
+                        setSpotifyConnected(true);
+                        updateField("spotifyArtists", "The Weeknd - Starboy");
+                      }, 1500);
+                    }}
+                    disabled={spotifyConnecting}
+                    className="px-8 py-3 rounded-full bg-[#1DB954] text-black font-bold tracking-wide hover:scale-105 transition-all disabled:opacity-50 disabled:scale-100 flex items-center gap-2"
+                  >
+                    {spotifyConnecting ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                        Connecting...
+                      </>
+                    ) : "Connect with Spotify"}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  <div className="p-4 rounded-xl border border-[#1DB954]/30 bg-[#1DB954]/10 flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-[#1DB954] flex items-center justify-center shrink-0">
+                      <svg viewBox="0 0 24 24" className="w-5 h-5 fill-black" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.02.6-1.14 4.32-1.38 9.72-.6 13.44 1.62.42.24.54.84.301 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.6.18-1.2.72-1.38 4.26-1.26 11.28-1.02 15.721 1.62.539.3.719 1.02.419 1.56-.299.42-1.02.599-1.559.3z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-white text-sm">Spotify Connected</h3>
+                      <p className="text-white/50 text-xs">Identity synched successfully.</p>
+                    </div>
+                  </div>
+                  <PremiumInput 
+                    label="Current Anthem (Auto-synced)" 
+                    placeholder="e.g. The Weeknd, Synthwave..." 
+                    value={formData.spotifyArtists}
+                    onChange={(e) => updateField("spotifyArtists", e.target.value)}
+                  />
+                </div>
+              )}
+
+              <div className="flex gap-4 pt-4">
                 <button 
                   onClick={prevStep}
                   className="px-6 py-4 rounded-xl bg-white/5 border border-white/10 text-foreground font-bold hover:bg-white/10 transition-colors duration-300"
@@ -257,7 +380,7 @@ export function OnboardingWizard() {
                 </button>
                 <button 
                   onClick={nextStep}
-                  disabled={!isStepValid(4)}
+                  disabled={!isStepValid(4) && !spotifyConnected}
                   className="flex-1 py-4 rounded-xl bg-foreground text-background font-bold text-lg hover:bg-accent hover:text-background transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Continue
@@ -326,9 +449,9 @@ export function OnboardingWizard() {
             >
               <div>
                 <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground mb-4">
-                  <CinematicWordReveal text="Absorb initial assets." />
+                  <CinematicWordReveal text="Digital Moodboard." />
                 </h1>
-                <p className="text-lg text-foreground-muted">Provide any starting materials or inspiration.</p>
+                <p className="text-lg text-foreground-muted">Upload 3–5 aesthetic images, selfies, or visual inspirations.</p>
               </div>
               
               <DragDropZone 

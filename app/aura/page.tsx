@@ -8,6 +8,58 @@ import { CinematicWordReveal } from "@/components/scroll-motion";
 import { AuraMetricCard, AestheticTag } from "@/components/aura-cards";
 import { useAura } from "@/context/aura-context";
 
+// ─────────────────────────────────────────────
+// Real AI-Generated Moodboard Card
+// ─────────────────────────────────────────────
+function MoodboardCard({ tag, index, vibePalette, auraScore }: { tag: string; index: number; vibePalette: string[]; auraScore: number }) {
+  const [loaded, setLoaded] = useState(false);
+  const color1 = vibePalette[2] || "#8b5cf6";
+  const color2 = vibePalette[4] || "#ec4899";
+  
+  // Format tag for the AI prompt
+  const promptText = encodeURIComponent(
+    `cinematic aesthetic Gen Z photography of ${tag}, color palette of ${color1} and ${color2}, grainy film texture, editorial fashion, flash photography, atmospheric, dark theme`
+  );
+  
+  // Stable seed so the images remain persistent for this specific result
+  const imageUrl = `https://image.pollinations.ai/prompt/${promptText}?width=500&height=700&nologo=true&seed=${index + auraScore + 73}`;
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 25 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true }}
+      className="break-inside-avoid relative group rounded-3xl overflow-hidden border border-white/5 bg-white/[0.02] backdrop-blur-md min-h-[220px] flex items-center justify-center mb-4 transition-all duration-300 hover:border-white/10"
+    >
+      {/* Premium Frosted Pulse Skeleton Loader */}
+      {!loaded && (
+        <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-white/0 to-white/[0.02] animate-pulse flex items-center justify-center">
+          <div 
+            className="w-16 h-16 rounded-full blur-2xl opacity-20 animate-ping transition-colors duration-1000"
+            style={{ backgroundColor: color1 }}
+          />
+        </div>
+      )}
+      
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img 
+        src={imageUrl} 
+        alt={tag} 
+        onLoad={() => setLoaded(true)}
+        className={`w-full h-auto object-cover transition-all duration-700 ${
+          loaded ? "opacity-80 group-hover:opacity-100 scale-100 group-hover:scale-[1.02]" : "opacity-0 scale-95"
+        }`}
+      />
+      
+      {/* Interactive Hover Text Reveal */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
+        <span className="text-xs font-mono text-white tracking-widest uppercase">{tag}</span>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function AuraDashboard() {
   const router = useRouter();
   const { result, hasResult, shareId } = useAura();
@@ -27,7 +79,7 @@ export default function AuraDashboard() {
     }
     const url = `${window.location.origin}/share/${shareId}`;
     navigator.clipboard.writeText(url);
-    toast.success("Aura link copied", {
+    toast.success("Yu profile link copied", {
       description: "Share your cinematic identity with the world.",
       className: "bg-black/80 border-white/10 text-white backdrop-blur-xl font-sans",
     });
@@ -204,44 +256,16 @@ export default function AuraDashboard() {
         {/* 7. AI Moodboard */}
         <section className="space-y-8">
           <h3 className="text-sm font-mono tracking-widest text-foreground-muted uppercase">Aesthetic Moodboard</h3>
-          <div className="columns-2 md:columns-3 gap-4 space-y-4">
-            {Array.from({ length: 6 }).map((_, i) => {
-              const tag = result.aestheticTags[i % result.aestheticTags.length] || "Aesthetic";
-              const placeholderIds = [
-                "1618005182384-a83a8bd57fbe",
-                "1550684848-fac1c5b4e853",
-                "1518640467707-6811a4a42bfc",
-                "1614850523459-c2f4c699c52e",
-                "1550684376-efcdd44224f5",
-                "1618005192384-a83a8bd57fbe"
-              ];
-              const photoId = placeholderIds[i % placeholderIds.length];
-              const imageUrl = `https://images.unsplash.com/photo-${photoId}?q=80&w=800&auto=format&fit=crop`;
-              
-              const hueRotate = (tag.charCodeAt(0) * 15) % 360;
-              
-              return (
-                <motion.div 
-                  key={tag + i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: i * 0.1 }}
-                  viewport={{ once: true }}
-                  className="break-inside-avoid relative group rounded-2xl overflow-hidden border border-white/5"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img 
-                    src={imageUrl} 
-                    alt={tag} 
-                    className="w-full h-auto object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{ filter: `hue-rotate(${hueRotate}deg) contrast(1.1) brightness(0.9)` }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
-                    <span className="text-sm font-mono text-white/90">{tag}</span>
-                  </div>
-                </motion.div>
-              );
-            })}
+          <div className="columns-2 md:columns-3 gap-4">
+            {result.aestheticTags.map((tag, i) => (
+              <MoodboardCard 
+                key={tag + i} 
+                tag={tag} 
+                index={i} 
+                vibePalette={result.vibePalette} 
+                auraScore={result.auraScore} 
+              />
+            ))}
           </div>
         </section>
 
@@ -264,7 +288,7 @@ export default function AuraDashboard() {
               />
               
               <div className="relative z-10">
-                <p className="text-xs font-mono text-white/50 tracking-widest uppercase mb-2">Aura OS // {new Date().getFullYear()}</p>
+                <p className="text-xs font-mono text-white/50 tracking-widest uppercase mb-2">Yu // {new Date().getFullYear()}</p>
                 <h2 className="text-3xl font-bold text-white tracking-tight leading-tight">{result.auraTitle}</h2>
                 <p className="text-sm text-white/60 mt-2">{result.name}</p>
               </div>
